@@ -9,14 +9,15 @@
 	let { onToggleClickThrough, onToggleAutostart }: Props = $props();
 </script>
 
-<div class="stage-label-above" class:collapsed={companion.hudCollapsed}>
+<div class="stage-caption" class:collapsed={companion.hudCollapsed}>
+	<span class="stage-pip" aria-hidden="true"></span>
 	<span class="stage-name">{companion.currentStage.name}</span>
 </div>
 
 {#if companion.hudCollapsed}
 	<button
 		type="button"
-		class="pixel-collapse-btn expand-floating"
+		class="collapse-btn expand-floating"
 		onclick={() => companion.toggleHudCollapsed()}
 		title="Expand bottom bar"
 		aria-label="Expand bottom bar"
@@ -30,8 +31,8 @@
 		</svg>
 	</button>
 {:else}
-	<div class="hud-bar" data-tauri-drag-region>
-		<div class="stage-info" data-tauri-drag-region>
+	<div class="hud-dock" data-tauri-drag-region>
+		<div class="dock-group" data-tauri-drag-region>
 			<button
 				type="button"
 				class="meter-track"
@@ -43,22 +44,38 @@
 				title="{companion.wordsToday} / 1000 words today ({Math.round(companion.happiness)}%) — {companion.nextStage ? `${companion.wordsToNextStage} words to ${companion.nextStage.name}` : 'Max stage reached!'} (Shift+Click to add +200 test words)"
 			>
 				<div class="meter-fill" style="width: {companion.happiness}%"></div>
+				<span class="meter-tick" style="left: 20%"></span>
+				<span class="meter-tick" style="left: 45%"></span>
+				<span class="meter-tick" style="left: 70%"></span>
+				<span class="meter-tick" style="left: 90%"></span>
 			</button>
+
 			<button
 				type="button"
-				class="pixel-reset-btn"
+				class="icon-btn"
 				onclick={() => companion.resetDailyProgress()}
-				title="Reset daily word progress to 0 (Shift+Click bar to add +200 test words)"
+				title="Reset daily word progress to 0"
 				aria-label="Reset daily word progress"
 			>
-				↺
+				<svg width="7" height="7" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+					<rect x="2" y="0" width="3" height="1" fill="currentColor" />
+					<rect x="5" y="1" width="1" height="2" fill="currentColor" />
+					<rect x="6" y="2" width="1" height="1" fill="currentColor" />
+					<rect x="4" y="2" width="1" height="1" fill="currentColor" />
+					<rect x="1" y="1" width="1" height="1" fill="currentColor" />
+					<rect x="0" y="2" width="1" height="3" fill="currentColor" />
+					<rect x="1" y="5" width="1" height="1" fill="currentColor" />
+					<rect x="2" y="6" width="3" height="1" fill="currentColor" />
+				</svg>
 			</button>
 		</div>
 
-		<div class="cycle-controls">
+		<span class="dock-sep" aria-hidden="true"></span>
+
+		<div class="dock-group">
 			<button
 				type="button"
-				class="map-btn selected"
+				class="dock-btn"
 				onclick={() => companion.cycleMap()}
 				title="Map: {companion.currentMapOption.title} (click to switch)"
 			>
@@ -67,7 +84,7 @@
 
 			<button
 				type="button"
-				class="critter-btn selected"
+				class="dock-btn"
 				onclick={() => companion.cycleCritter()}
 				title="Companion: {companion.currentCritterOption.title} (click to switch)"
 			>
@@ -75,36 +92,41 @@
 			</button>
 		</div>
 
-		<div class="hud-actions">
+		<span class="dock-sep" aria-hidden="true"></span>
+
+		<div class="dock-group">
 			<button
 				type="button"
-				class="hud-btn"
+				class="dock-btn"
 				onclick={() => companion.showRandomQuote()}
 				title="Inspire me with a quote"
 			>
 				Wisdom
 			</button>
+
 			<button
 				type="button"
-				class="hud-btn"
-				class:active={companion.autostartEnabled}
+				class="dock-btn"
+				class:is-on={companion.autostartEnabled}
 				onclick={onToggleAutostart}
 				title="Toggle Run on Login"
 			>
-				Auto
+				<span class="status-dot" aria-hidden="true"></span>Auto
 			</button>
+
 			<button
 				type="button"
-				class="hud-btn"
-				class:active={companion.clickThroughEnabled}
+				class="dock-btn"
+				class:is-on={companion.clickThroughEnabled}
 				onclick={onToggleClickThrough}
 				title="Pass mouse clicks through overlay"
 			>
-				Ghost
+				<span class="status-dot" aria-hidden="true"></span>Ghost
 			</button>
+
 			<button
 				type="button"
-				class="pixel-collapse-btn"
+				class="collapse-btn"
 				onclick={() => companion.toggleHudCollapsed()}
 				title="Collapse bottom bar"
 				aria-label="Collapse bottom bar"
@@ -122,203 +144,201 @@
 {/if}
 
 <style>
-	.hud-bar {
+	/* Clean, borderless retro RPG location caption floating over the world */
+	.stage-caption {
 		position: absolute;
-		bottom: 4px;
-		left: 6px;
-		right: 6px;
+		bottom: 28px;
+		left: 10px;
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		pointer-events: none;
+		z-index: 25;
+		transition:
+			bottom 180ms ease,
+			opacity 180ms ease;
+	}
+
+	.stage-caption.collapsed {
+		bottom: 7px;
+		opacity: 0.6;
+	}
+
+	.stage-pip {
+		width: 4px;
+		height: 4px;
+		background: #e6be6a;
+		box-shadow: 0 0 0 1px #09080c;
+		flex-shrink: 0;
+	}
+
+	.stage-name {
+		font-size: 9.5px;
+		font-weight: bold;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #ece6da;
+		white-space: nowrap;
+		text-shadow:
+			1px 0 0 #09080c,
+			-1px 0 0 #09080c,
+			0 1px 0 #09080c,
+			0 -1px 0 #09080c,
+			1px 1px 0 #09080c;
+	}
+
+	/* Single-surface minimal pixel dock */
+	.hud-dock {
+		position: absolute;
+		bottom: 5px;
+		left: 8px;
+		right: 8px;
+		height: 20px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 5px;
-		background: rgba(24, 20, 17, 0.9);
-		border: 1px solid #8c7a6b;
-		padding: 3px 5px;
-		font-size: 10px;
-		color: #e8dfd1;
-		opacity: 0.28;
-		transition: opacity 0.18s ease;
+		gap: 4px;
+		background: rgba(14, 13, 19, 0.92);
+		border: 1px solid #302d3a;
+		box-shadow:
+			0 0 0 1px #08070b,
+			inset 0 1px 0 rgba(255, 255, 255, 0.05);
+		padding: 0 5px;
+		font-size: 9px;
+		color: #bdb6aa;
+		opacity: 0.3;
+		transition: opacity 160ms ease;
 		cursor: grab;
 		pointer-events: auto;
 		z-index: 30;
 	}
 
-	.hud-bar:hover {
+	.hud-dock:hover {
 		opacity: 1;
 	}
 
-	.stage-label-above {
-		position: absolute;
-		bottom: 30px;
-		left: 8px;
-		pointer-events: none;
-		z-index: 25;
-		transition:
-			bottom 0.18s ease,
-			opacity 0.18s ease;
-	}
-
-	.stage-label-above.collapsed {
-		bottom: 5px;
-		opacity: 0.55;
-	}
-
-	.stage-name {
-		display: inline-block;
-		background: rgba(24, 20, 17, 0.78);
-		border: 1px solid #8c7a6b;
-		padding: 1px 6px;
-		font-size: 10px;
-		font-weight: bold;
-		color: #f5c842;
-		white-space: nowrap;
-		text-shadow: 1px 1px 0 #14100d;
-	}
-
-	.stage-info {
+	.dock-group {
 		display: flex;
 		align-items: center;
-		gap: 4px;
+		gap: 3px;
 		min-width: 0;
 	}
 
+	.dock-sep {
+		width: 1px;
+		height: 10px;
+		background: #2b2835;
+		flex-shrink: 0;
+	}
+
+	/* Recessed pixel progress groove with subtle stage ticks */
 	.meter-track {
-		width: 30px;
-		height: 6px;
+		position: relative;
+		width: 42px;
+		height: 5px;
 		padding: 0;
-		background: #362e28;
-		border: 1px solid #6b5b4d;
+		background: #0a090e;
+		border: 1px solid #322f3c;
 		flex-shrink: 0;
 		cursor: pointer;
 		display: block;
+		overflow: hidden;
 	}
 
 	.meter-track:hover {
-		border-color: #f5c842;
-	}
-
-	.pixel-reset-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 13px;
-		height: 13px;
-		padding: 0;
-		background: #231d19;
-		color: #b9afa3;
-		border: 1px solid #574a40;
-		font-family: inherit;
-		font-size: 9px;
-		line-height: 1;
-		cursor: pointer;
-	}
-
-	.pixel-reset-btn:hover {
-		border-color: #f5c842;
-		color: #f5c842;
+		border-color: #e6be6a;
 	}
 
 	.meter-fill {
 		height: 100%;
-		background: #4bb543;
-		transition: width 0.2s ease;
+		background: #6db87a;
+		transition: width 200ms ease;
 	}
 
-	.cycle-controls {
-		display: flex;
+	.meter-tick {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: 1px;
+		background: rgba(10, 9, 14, 0.55);
+		pointer-events: none;
+	}
+
+	/* Flat borderless dock controls */
+	.dock-btn {
+		display: inline-flex;
 		align-items: center;
-		gap: 4px;
-	}
-
-	.map-btn,
-	.critter-btn {
-		background: #231d19;
-		color: #b9afa3;
-		border: 1px solid #574a40;
-		padding: 1px 6px;
+		gap: 3px;
+		background: transparent;
+		color: #bdb6aa;
+		border: none;
+		padding: 2px 4px;
 		font-family: inherit;
 		font-size: 9px;
+		letter-spacing: 0.02em;
+		line-height: 1;
 		cursor: pointer;
 	}
 
-	.map-btn:hover,
-	.critter-btn:hover {
-		border-color: #d4af37;
-		color: #fff9ea;
+	.dock-btn:hover {
+		background: #23202c;
+		color: #f4efe4;
 	}
 
-	.map-btn.selected {
-		background: #35586c;
-		border-color: #82d8f7;
-		color: #ffffff;
-		font-weight: bold;
+	.dock-btn.is-on {
+		color: #f4efe4;
 	}
 
-	.critter-btn.selected {
-		background: #4e6b3a;
-		border-color: #9de06c;
-		color: #ffffff;
-		font-weight: bold;
+	.status-dot {
+		width: 3px;
+		height: 3px;
+		background: #464254;
+		flex-shrink: 0;
 	}
 
-	.hud-actions {
-		display: flex;
-		align-items: center;
-		gap: 2px;
+	.dock-btn.is-on .status-dot {
+		background: #e6be6a;
 	}
 
-	.hud-btn {
-		background: #2b241f;
-		color: #d6cec2;
-		border: 1px solid #6b5b4d;
-		padding: 1px 4px;
-		font-family: inherit;
-		font-size: 9px;
-		cursor: pointer;
-	}
-
-	.hud-btn:hover {
-		border-color: #f5c842;
-		color: #ffffff;
-	}
-
-	.hud-btn.active {
-		background: #1b8a99;
-		border-color: #a8f5ff;
-		color: #ffffff;
-	}
-
-	.pixel-collapse-btn {
+	.icon-btn,
+	.collapse-btn {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 15px;
+		width: 14px;
 		height: 14px;
 		padding: 0;
-		background: #231d19;
-		color: #d6cec2;
-		border: 1px solid #8c7a6b;
-		box-shadow: inset 1px 1px 0 #3d332c;
+		background: transparent;
+		color: #8c8696;
+		border: none;
 		cursor: pointer;
 	}
 
-	.pixel-collapse-btn:hover {
-		background: #3b312a;
-		border-color: #f5c842;
-		color: #f5c842;
+	.icon-btn:hover,
+	.collapse-btn:hover {
+		background: #23202c;
+		color: #e6be6a;
 	}
 
 	.expand-floating {
 		position: absolute;
 		bottom: 5px;
-		right: 6px;
-		opacity: 0.42;
-		transition: opacity 0.16s ease;
+		right: 8px;
+		width: 16px;
+		height: 14px;
+		background: rgba(14, 13, 19, 0.9);
+		border: 1px solid #302d3a;
+		box-shadow: 0 0 0 1px #08070b;
+		color: #bdb6aa;
+		opacity: 0.4;
+		transition: opacity 160ms ease;
 		pointer-events: auto;
 		z-index: 30;
 	}
 
 	.expand-floating:hover {
 		opacity: 1;
+		color: #e6be6a;
+		border-color: #e6be6a;
 	}
 </style>

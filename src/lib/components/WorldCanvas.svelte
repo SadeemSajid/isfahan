@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { companion } from '$lib/stores/companion.svelte';
 	import type { CritterId, IsoDirection, TileCoord } from '$lib/types/world';
 
@@ -192,57 +192,63 @@
 		};
 	}
 
-	function updateAndDrawParticles(ctx: CanvasRenderingContext2D): void {
-		const h = companion.happiness;
+	function updateAndDrawParticles(ctx: CanvasRenderingContext2D, step = true): void {
+		if (step) {
+			const h = companion.happiness;
 
-		// Target counts scale organically with world happiness
-		const targetFireflies = h >= 75 ? 8 : h >= 40 ? 4 : 2;
-		const targetPetals = h >= 65 ? 4 : h >= 35 ? 2 : 0;
-		const targetGlints = h >= 20 ? 3 : 0;
+			// Target counts scale organically with world happiness
+			const targetFireflies = h >= 75 ? 8 : h >= 40 ? 4 : 2;
+			const targetPetals = h >= 65 ? 4 : h >= 35 ? 2 : 0;
+			const targetGlints = h >= 20 ? 3 : 0;
 
-		let fireflyCount = 0;
-		let petalCount = 0;
-		let glintCount = 0;
+			let fireflyCount = 0;
+			let petalCount = 0;
+			let glintCount = 0;
 
-		for (const p of particles) {
-			if (p.kind === 'firefly') fireflyCount++;
-			else if (p.kind === 'petal') petalCount++;
-			else if (p.kind === 'glint') glintCount++;
-		}
+			for (const p of particles) {
+				if (p.kind === 'firefly') fireflyCount++;
+				else if (p.kind === 'petal') petalCount++;
+				else if (p.kind === 'glint') glintCount++;
+			}
 
-		if (fireflyCount < targetFireflies && Math.random() < 0.22) {
-			particles.push(spawnAmbientParticle('firefly'));
-		}
-		if (petalCount < targetPetals && Math.random() < 0.14) {
-			particles.push(spawnAmbientParticle('petal'));
-		}
-		if (glintCount < targetGlints && Math.random() < 0.2) {
-			particles.push(spawnAmbientParticle('glint'));
-		}
+			if (fireflyCount < targetFireflies && Math.random() < 0.22) {
+				particles.push(spawnAmbientParticle('firefly'));
+			}
+			if (petalCount < targetPetals && Math.random() < 0.14) {
+				particles.push(spawnAmbientParticle('petal'));
+			}
+			if (glintCount < targetGlints && Math.random() < 0.2) {
+				particles.push(spawnAmbientParticle('glint'));
+			}
 
-		// Spawn rising inspiration motes around critter during typing bursts
-		if (companion.isTypingBurst && Math.random() < 0.55) {
-			const curGx = isMoving ? critterGx + (targetGx - critterGx) * moveProgress : critterGx;
-			const curGy = isMoving ? critterGy + (targetGy - critterGy) * moveProgress : critterGy;
-			const cPos = isoToScreen(curGx, curGy, 0);
-			particles.push(spawnAmbientParticle('mote', cPos.x + 16, cPos.y - 8));
+			// Spawn rising inspiration motes around critter during typing bursts
+			if (companion.isTypingBurst && Math.random() < 0.55) {
+				const curGx = isMoving ? critterGx + (targetGx - critterGx) * moveProgress : critterGx;
+				const curGy = isMoving ? critterGy + (targetGy - critterGy) * moveProgress : critterGy;
+				const cPos = isoToScreen(curGx, curGy, 0);
+				particles.push(spawnAmbientParticle('mote', cPos.x + 16, cPos.y - 8));
+			}
 		}
 
 		// Zero-allocation particle rendering using globalAlpha + static hex colors
 		for (let i = particles.length - 1; i >= 0; i--) {
 			const p = particles[i];
-			p.life += 1;
-			if (p.life >= p.maxLife) {
-				particles.splice(i, 1);
-				continue;
+			if (step) {
+				p.life += 1;
+				if (p.life >= p.maxLife) {
+					particles.splice(i, 1);
+					continue;
+				}
+				p.phase += p.phaseSpeed;
 			}
 
-			p.phase += p.phaseSpeed;
 			const envelope = Math.sin((p.life / p.maxLife) * Math.PI);
 
 			if (p.kind === 'firefly') {
-				p.x += p.vx + Math.sin(p.phase) * 0.28;
-				p.y += p.vy + Math.cos(p.phase * 0.7) * 0.12;
+				if (step) {
+					p.x += p.vx + Math.sin(p.phase) * 0.28;
+					p.y += p.vy + Math.cos(p.phase * 0.7) * 0.12;
+				}
 
 				const pulse = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(p.phase * 1.4));
 				const alpha = envelope * pulse;
@@ -261,8 +267,10 @@
 				ctx.fillStyle = p.colorCore;
 				ctx.fillRect(px, py, 1, 1);
 			} else if (p.kind === 'petal') {
-				p.x += p.vx + Math.sin(p.phase) * 0.35;
-				p.y += p.vy;
+				if (step) {
+					p.x += p.vx + Math.sin(p.phase) * 0.35;
+					p.y += p.vy;
+				}
 
 				const px = Math.round(p.x);
 				const py = Math.round(p.y);
@@ -284,8 +292,10 @@
 				ctx.fillStyle = p.colorCore;
 				ctx.fillRect(px, py, 1, 1);
 			} else if (p.kind === 'mote') {
-				p.x += p.vx + Math.sin(p.phase) * 0.22;
-				p.y += p.vy;
+				if (step) {
+					p.x += p.vx + Math.sin(p.phase) * 0.22;
+					p.y += p.vy;
+				}
 
 				const px = Math.round(p.x);
 				const py = Math.round(p.y);
@@ -441,8 +451,7 @@
 		);
 	}
 
-	function getGroundTile(gx: number, gy: number): TileCoord {
-		const h = companion.happiness;
+	function getGroundTile(gx: number, gy: number, h = companion.happiness): TileCoord {
 		const hash = (gx * 7 + gy * 13) % 3;
 
 		if (isPondCell(gx, gy)) {
@@ -479,8 +488,7 @@
 		return { col: hash, row: 2 };
 	}
 
-	function getOverlayProp(gx: number, gy: number): TileCoord | null {
-		const h = companion.happiness;
+	function getOverlayProp(gx: number, gy: number, h = companion.happiness): TileCoord | null {
 
 		if (gx === 3 && gy === 3 && h >= 30) {
 			return { col: 2, row: 7 };
@@ -652,8 +660,7 @@
 	 * Selects the static dark navy water block from Row 8 (col 2..8).
 	 * The sprite itself never swaps on a timer—animation comes from gentle vertical bobbing.
 	 */
-	function getStoneIsleWaterTile(gx: number, gy: number): TileCoord {
-		const h = companion.happiness;
+	function getStoneIsleWaterTile(gx: number, gy: number, h = companion.happiness): TileCoord {
 
 		// Underwater blue shoals around the island shore
 		if ((gx === 5 && gy === 4) || (gx === 3 && gy === 6)) {
@@ -680,8 +687,7 @@
 	 * Coastal rocks, pebbles in foam rings, water-lilies at higher stages,
 	 * and animated twinkling light-blue pixel water sparkles (Row 7 col 5..8).
 	 */
-	function getStoneIsleWaterOverlay(gx: number, gy: number): TileCoord | null {
-		const h = companion.happiness;
+	function getStoneIsleWaterOverlay(gx: number, gy: number, h = companion.happiness): TileCoord | null {
 
 		// Small coastal rocks in foam rings tucked right along the SE/SW island shore
 		if (gx === 4 && gy === 5) return { col: 4, row: 6 }; // Medium coastal rock in foam
@@ -719,8 +725,12 @@
 	 * - Stage 4 (70–89%): Deep botanical bush blocks (`col 0..2, row 3`) & mossy stone edges
 	 * - Stage 5 (90–100%): Full flourishing island garden with mossy coastal terraces
 	 */
-	function getStoneIsleLandTile(gx: number, gy: number, kind: StoneIsleCellKind): TileCoord {
-		const h = companion.happiness;
+	function getStoneIsleLandTile(
+		gx: number,
+		gy: number,
+		kind: StoneIsleCellKind,
+		h = companion.happiness
+	): TileCoord {
 
 		if (kind === 'island_garden') {
 			// Core garden cells: (3,2), (4,2), (3,3), (4,3)
@@ -768,8 +778,7 @@
 	 * - Stage 4 (70–89%): Lush 3-flower orange/red blossom clusters (`col 8, row 3`) & purple lavender bushes (`col 0, row 4`)
 	 * - Stage 5 (90–100%): Full Isfahan Oasis bloom across every terrace and walkway border
 	 */
-	function getStoneIslePlantProp(gx: number, gy: number): TileCoord | null {
-		const h = companion.happiness;
+	function getStoneIslePlantProp(gx: number, gy: number, h = companion.happiness): TileCoord | null {
 
 		// Walkable cobblestone promenade: stays clear except for delicate border wildflowers at Stage 5 (90%+)
 		if (isWalkable(gx, gy)) {
@@ -900,13 +909,144 @@
 		}
 	}
 
-	function drawCritter(ctx: CanvasRenderingContext2D): void {
+	interface StageWave {
+		fromHappiness: number;
+		toHappiness: number;
+		startTime: number;
+		maxRow: number;
+		rowStaggerMs: number;
+		blockDurationMs: number;
+	}
+
+	let stageWave: StageWave | null = null;
+	let waveRafId: number | null = null;
+	let sharedCtx: CanvasRenderingContext2D | null = null;
+	let prevStageId = '';
+	let prevStageHappiness = 0;
+
+	function getRowWaveState(sum: number, now: number): { liftY: number; h: number } {
+		if (!stageWave) {
+			return { liftY: 0, h: companion.happiness };
+		}
+
+		// Sweep bottom-to-top horizontally row-by-row (same gx + gy = same horizontal screen row)
+		const rowFromBottom = Math.max(0, stageWave.maxRow - sum);
+		const elapsed = now - stageWave.startTime;
+		const localT = (elapsed - rowFromBottom * stageWave.rowStaggerMs) / stageWave.blockDurationMs;
+
+		if (localT <= 0) {
+			return { liftY: 0, h: stageWave.fromHappiness };
+		}
+		if (localT >= 1) {
+			return { liftY: 0, h: stageWave.toHappiness };
+		}
+
+		// Katana ZERO-inspired snappy elastic lift -> swap at apex -> crisp drop with micro-overshoot
+		let liftY = 0;
+		const peakLift = 11;
+		if (localT < 0.42) {
+			const u = localT / 0.42;
+			const eased = 1 - Math.pow(1 - u, 3);
+			liftY = -eased * peakLift;
+		} else if (localT < 0.82) {
+			const u = (localT - 0.42) / 0.4;
+			const eased = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+			liftY = -peakLift + eased * (peakLift + 1.6);
+		} else {
+			const u = (localT - 0.82) / 0.18;
+			const eased = 1 - Math.pow(1 - u, 2);
+			liftY = 1.6 * (1 - eased);
+		}
+
+		// Swap the tile block right at the apex of the lift
+		const h = localT >= 0.42 ? stageWave.toHappiness : stageWave.fromHappiness;
+		return { liftY: Math.round(liftY), h };
+	}
+
+	function stopWaveRaf(): void {
+		if (waveRafId !== null) {
+			cancelAnimationFrame(waveRafId);
+			waveRafId = null;
+		}
+	}
+
+	function startStageWave(fromHappiness: number, toHappiness: number): void {
+		const maxRow = companion.selectedMap === 'stone_isle' ? 13 : (GRID_SIZE - 1) * 2;
+		stageWave = {
+			fromHappiness,
+			toHappiness,
+			startTime: performance.now(),
+			maxRow,
+			rowStaggerMs: 48,
+			blockDurationMs: 380
+		};
+
+		stopWaveRaf();
+
+		const runWaveFrame = (now: number) => {
+			if (!stageWave) {
+				waveRafId = null;
+				return;
+			}
+
+			const totalDuration = stageWave.maxRow * stageWave.rowStaggerMs + stageWave.blockDurationMs;
+			const done = now - stageWave.startTime >= totalDuration;
+
+			if (!sharedCtx && canvasEl) {
+				sharedCtx = canvasEl.getContext('2d');
+			}
+			if (sharedCtx) {
+				drawIsometricWorld(sharedCtx, now, false);
+			}
+
+			if (done) {
+				stageWave = null;
+				waveRafId = null;
+				if (sharedCtx) {
+					drawIsometricWorld(sharedCtx, now, false);
+				}
+				return;
+			}
+
+			waveRafId = requestAnimationFrame(runWaveFrame);
+		};
+
+		waveRafId = requestAnimationFrame(runWaveFrame);
+	}
+
+	$effect(() => {
+		const nextStageId = companion.currentStage.id;
+		const nextHappiness = companion.happiness;
+
+		untrack(() => {
+			if (prevStageId === '') {
+				prevStageId = nextStageId;
+				prevStageHappiness = nextHappiness;
+				return;
+			}
+
+			if (nextStageId !== prevStageId && nextHappiness !== prevStageHappiness) {
+				const fromH = prevStageHappiness;
+				prevStageId = nextStageId;
+				prevStageHappiness = nextHappiness;
+				startStageWave(fromH, nextHappiness);
+				return;
+			}
+
+			prevStageId = nextStageId;
+			prevStageHappiness = nextHappiness;
+		});
+	});
+
+	function drawCritter(ctx: CanvasRenderingContext2D, liftY = 0): void {
 		const curGx = isMoving ? critterGx + (targetGx - critterGx) * moveProgress : critterGx;
 		const curGy = isMoving ? critterGy + (targetGy - critterGy) * moveProgress : critterGy;
 		const rawPos = isoToScreen(curGx, curGy, 0);
 		const pos = {
 			x: companion.selectedMap === 'stone_isle' ? rawPos.x + STONE_ISLE_OFFSET_X : rawPos.x,
-			y: companion.selectedMap === 'stone_isle' ? rawPos.y + STONE_ISLE_OFFSET_Y - 2 : rawPos.y
+			y:
+				(companion.selectedMap === 'stone_isle' ? rawPos.y + STONE_ISLE_OFFSET_Y - 2 : rawPos.y) +
+				liftY
 		};
 
 		const critterId = companion.selectedCritter;
@@ -943,7 +1083,11 @@
 		}
 	}
 
-	function drawIsometricWorld(ctx: CanvasRenderingContext2D): void {
+	function drawIsometricWorld(
+		ctx: CanvasRenderingContext2D,
+		now = performance.now(),
+		stepParticles = true
+	): void {
 		ctx.imageSmoothingEnabled = false;
 		ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
 
@@ -959,6 +1103,10 @@
 			companion.selectedMap === 'stone_isle' ? STONE_ISLE_GRID_SIZE : GRID_SIZE;
 
 		for (let sum = 0; sum <= (activeGridSize - 1) * 2; sum++) {
+			const rowState = getRowWaveState(sum, now);
+			const rowLift = rowState.liftY;
+			const rowH = rowState.h;
+
 			for (let gx = 0; gx < activeGridSize; gx++) {
 				const gy = sum - gx;
 				if (gy < 0 || gy >= activeGridSize) continue;
@@ -979,76 +1127,99 @@
 					const waveOffset = Math.round(Math.sin(animFrame * 0.16 + (gx + gy) * 0.6) * 0.72);
 
 					if (kind === 'water') {
-						const waterTile = getStoneIsleWaterTile(gx, gy);
-						drawSheetTile(ctx, waterTile.col, waterTile.row, basePos.x, basePos.y + waveOffset);
+						const waterTile = getStoneIsleWaterTile(gx, gy, rowH);
+						drawSheetTile(
+							ctx,
+							waterTile.col,
+							waterTile.row,
+							basePos.x,
+							basePos.y + waveOffset + rowLift
+						);
 
-						const waterOverlay = getStoneIsleWaterOverlay(gx, gy);
+						const waterOverlay = getStoneIsleWaterOverlay(gx, gy, rowH);
 						if (waterOverlay) {
 							const yOff = waterOverlay.row === 6 ? -2 + waveOffset : waveOffset;
-							drawSheetTile(ctx, waterOverlay.col, waterOverlay.row, basePos.x, basePos.y + yOff);
+							drawSheetTile(
+								ctx,
+								waterOverlay.col,
+								waterOverlay.row,
+								basePos.x,
+								basePos.y + yOff + rowLift
+							);
 						}
 					} else {
 						// Draw bobbing water underneath coastal cobblestone so foam rims blend into the sea
 						drawSheetTile(ctx, 6, 8, basePos.x, basePos.y + 2 + waveOffset);
 
-						const landTile = getStoneIsleLandTile(gx, gy, kind);
-						drawSheetTile(ctx, landTile.col, landTile.row, basePos.x, basePos.y - 2);
+						const landTile = getStoneIsleLandTile(gx, gy, kind, rowH);
+						drawSheetTile(ctx, landTile.col, landTile.row, basePos.x, basePos.y - 2 + rowLift);
 
-						const plant = getStoneIslePlantProp(gx, gy);
+						const plant = getStoneIslePlantProp(gx, gy, rowH);
 						if (plant) {
-							drawSheetTile(ctx, plant.col, plant.row, basePos.x, basePos.y - 10);
+							drawSheetTile(ctx, plant.col, plant.row, basePos.x, basePos.y - 10 + rowLift);
 						}
 					}
 				} else if (isElevatedSanctuary(gx, gy)) {
-					drawSheetTile(ctx, 6, 5, basePos.x, basePos.y);
-					const topTile = getGroundTile(gx, gy);
+					drawSheetTile(ctx, 6, 5, basePos.x, basePos.y + rowLift);
+					const topTile = getGroundTile(gx, gy, rowH);
 					const topPos = isoToScreen(gx, gy, 1);
-					drawSheetTile(ctx, topTile.col, topTile.row, topPos.x, topPos.y);
+					drawSheetTile(ctx, topTile.col, topTile.row, topPos.x, topPos.y + rowLift);
 
-					const prop = getOverlayProp(gx, gy);
+					const prop = getOverlayProp(gx, gy, rowH);
 					if (prop) {
-						drawSheetTile(ctx, prop.col, prop.row, topPos.x, topPos.y - 8);
+						drawSheetTile(ctx, prop.col, prop.row, topPos.x, topPos.y - 8 + rowLift);
 					}
 				} else if (isPondCell(gx, gy)) {
 					drawSheetTile(ctx, 6, 8, basePos.x, basePos.y + 1);
 
 					const waveOffset = Math.round(Math.sin(animFrame * 0.16 + (gx + gy) * 0.6) * 0.72);
-					const waterTile = getGroundTile(gx, gy);
-					drawSheetTile(ctx, waterTile.col, waterTile.row, basePos.x, basePos.y + waveOffset);
+					const waterTile = getGroundTile(gx, gy, rowH);
+					drawSheetTile(
+						ctx,
+						waterTile.col,
+						waterTile.row,
+						basePos.x,
+						basePos.y + waveOffset + rowLift
+					);
 
-					const prop = getOverlayProp(gx, gy);
+					const prop = getOverlayProp(gx, gy, rowH);
 					if (prop) {
-						drawSheetTile(ctx, prop.col, prop.row, basePos.x, basePos.y - 8 + waveOffset);
+						drawSheetTile(
+							ctx,
+							prop.col,
+							prop.row,
+							basePos.x,
+							basePos.y - 8 + waveOffset + rowLift
+						);
 					}
 				} else {
-					const groundTile = getGroundTile(gx, gy);
-					drawSheetTile(ctx, groundTile.col, groundTile.row, basePos.x, basePos.y);
+					const groundTile = getGroundTile(gx, gy, rowH);
+					drawSheetTile(ctx, groundTile.col, groundTile.row, basePos.x, basePos.y + rowLift);
 
-					const prop = getOverlayProp(gx, gy);
+					const prop = getOverlayProp(gx, gy, rowH);
 					if (prop) {
-						drawSheetTile(ctx, prop.col, prop.row, basePos.x, basePos.y - 8);
+						drawSheetTile(ctx, prop.col, prop.row, basePos.x, basePos.y - 8 + rowLift);
 					}
 				}
 			}
 
 			if (sum === curCritterDepth) {
-				drawCritter(ctx);
+				drawCritter(ctx, rowLift);
 			}
 		}
 
 		// Render atmospheric particles (soft glowing fireflies, drifting petals, pond glints, typing motes)
-		updateAndDrawParticles(ctx);
+		updateAndDrawParticles(ctx, stepParticles);
 	}
 
 	onMount(() => {
 		let timeoutId: ReturnType<typeof setTimeout> | null = null;
-		let cachedCtx: CanvasRenderingContext2D | null = null;
 		let isDestroyed = false;
 
 		preloadAssets().then(() => {
 			if (!canvasEl || isDestroyed) return;
-			cachedCtx = canvasEl.getContext('2d');
-			if (cachedCtx) drawIsometricWorld(cachedCtx);
+			sharedCtx = canvasEl.getContext('2d');
+			if (sharedCtx) drawIsometricWorld(sharedCtx);
 		});
 
 		// Adaptive low-CPU loop: 12 FPS (82ms) while actively typing or moving, throttling down to
@@ -1072,11 +1243,14 @@
 				stepCritterSimulation();
 			}
 
-			if (!cachedCtx && canvasEl) {
-				cachedCtx = canvasEl.getContext('2d');
-			}
-			if (cachedCtx) {
-				drawIsometricWorld(cachedCtx);
+			// When the 60fps stage wave is active, let its rAF loop handle drawing to avoid double-draws
+			if (!stageWave) {
+				if (!sharedCtx && canvasEl) {
+					sharedCtx = canvasEl.getContext('2d');
+				}
+				if (sharedCtx) {
+					drawIsometricWorld(sharedCtx);
+				}
 			}
 
 			scheduleNextTick();
@@ -1086,6 +1260,7 @@
 
 		return () => {
 			isDestroyed = true;
+			stopWaveRaf();
 			if (timeoutId) clearTimeout(timeoutId);
 		};
 	});

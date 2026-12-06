@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import WorldCanvas from '$lib/components/WorldCanvas.svelte';
 	import SpeechBubble from '$lib/components/SpeechBubble.svelte';
+	import TypingFeedback from '$lib/components/TypingFeedback.svelte';
 	import HudControls from '$lib/components/HudControls.svelte';
 	import { companion } from '$lib/stores/companion.svelte';
 
@@ -84,6 +85,7 @@
 
 <main class="overlay-stage" data-tauri-drag-region>
 	<SpeechBubble />
+	<TypingFeedback />
 	<WorldCanvas />
 	<HudControls onToggleClickThrough={toggleClickThrough} onToggleAutostart={toggleAutostart} />
 </main>

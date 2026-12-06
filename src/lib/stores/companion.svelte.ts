@@ -56,6 +56,7 @@ const DEFAULT_STAGES: WorldStage[] = [
 class CompanionEngine {
 	happiness = $state(0);
 	totalKeystrokes = $state(0);
+	keystrokeTickSeq = $state(0);
 	lastKeystrokeAt = $state(0);
 	isTypingBurst = $state(false);
 	activeQuote = $state<Quote | null>(null);
@@ -289,6 +290,7 @@ class CompanionEngine {
 		}
 
 		this.totalKeystrokes += 1;
+		this.keystrokeTickSeq += 1;
 		this.lastKeystrokeAt = now;
 		if (!this.isTypingBurst) {
 			this.isTypingBurst = true;
@@ -331,9 +333,10 @@ class CompanionEngine {
 		if (this.quoteDismissTimer) {
 			clearTimeout(this.quoteDismissTimer);
 		}
+		const readDurationMs = Math.max(11_000, pick.text.length * 42 + 6_500);
 		this.quoteDismissTimer = setTimeout(() => {
 			this.activeQuote = null;
-		}, 11_000);
+		}, readDurationMs);
 	}
 
 	dismissQuote(): void {

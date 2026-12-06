@@ -1,44 +1,98 @@
 [
   {
-    "id": "rumi-begin",
-    "text": "As you start to walk on the way, the way appears.",
-    "author": "Jalāl al-Dīn Muḥammad Rūmī",
-    "source": "Masnavi"
+    "id": "1",
+    "text": "For a man cannot lose either the past or the future: for what a man has not, how can anyone take this from him?",
+    "author": "Marcus Aurelius",
+    "source": "Meditations, Book II"
   },
   {
-    "id": "saadi-patience",
+    "id": "2",
     "text": "Have patience. All things are difficult before they become easy.",
     "author": "Saadi Shirazi",
     "source": "Gulistan (The Rose Garden)"
   },
   {
-    "id": "marcus-aurelius-focus",
-    "text": "Concentrate every minute on doing what is in front of you with precise and genuine seriousness.",
+    "id": "3",
+    "text": "...a man should use himself to think of those things only about which if one should suddenly ask, 'What have you now in your thoughts?' With perfect openeness you might immediately answer, 'This' or 'That'.",
     "author": "Marcus Aurelius",
-    "source": "Meditations, Book II"
+    "source": "Meditations, Book III"
   },
   {
-    "id": "hafez-light",
+    "id": "4",
     "text": "I wish I could show you, when you are lonely or in darkness, the astonishing light of your own being.",
     "author": "Hafez",
     "source": "Divan-e-Hafez"
   },
   {
-    "id": "avicenna-knowledge",
+    "id": "5",
     "text": "The knowledge of anything, since all things have causes, is not acquired or complete unless it is known by its causes.",
     "author": "Ibn Sina (Avicenna)",
     "source": "The Book of Healing"
   },
   {
-    "id": "seneca-begin",
-    "text": "It is not because things are difficult that we do not dare; it is because we do not dare that they are difficult.",
-    "author": "Seneca",
-    "source": "Moral Letters to Lucilius"
+    "id": "6",
+    "text": "Wherefore, on every occasion, a man should say: This comes from God.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations, Book III"
   },
   {
-    "id": "ferdowsi-wisdom",
-    "text": "May wisdom be your guide and keep your heart from every sorrow.",
-    "author": "Ferdowsi",
-    "source": "Shahnameh"
+    "id": "7",
+    "text": "Come to your own aid, if you care at all for yourself, while it is in your power.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations, Book III"
+  },
+  {
+    "id": "8",
+    "text": "Let no act be done without a purpose nor otherwise than according to the perfect principles of art.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations, Book IV"
+  },
+  {
+    "id": "9",
+    "text": "The universe is transformation; life is opinion.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations, Book IV"
+  },
+  {
+    "id": "10",
+    "text": "Take away your opinion, and then there is taken away the complaint, 'I have been harmed.'.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations, Book IV"
+  },
+  {
+    "id": "11",
+    "text": "Examine men's ruling principles, even those of the wise, what kind of things they avoid, and what kind they pursue.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations, Book IV"
+  },
+  {
+    "id": "12",
+    "text": "Such as are your habitual thoughts, such also will be the character of your mind.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations, Book V"
+  },
+  {
+    "id": "13",
+    "text": "The best way of avenging yourself is not to become like the wrong-doer.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations, Book VI"
+  },
+  {
+    "id": "14",
+    "text": "How many together with whom I came into the world are already gone out of it.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations, Book VI"
+  },
+  {
+    "id": "15",
+    "text": "For it is no way right to be offended with men, but it is your duty to care for them and to bear with them gently.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations, Book IX"
+  },
+  {
+    "id": "16",
+    "text": "What is your art? To be good.",
+    "author": "Marcus Aurelius",
+    "source": "Meditations, Book XI"
   }
 ]
